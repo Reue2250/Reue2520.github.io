@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stallion Auctions</title>
+<style>
+:root{--bg:#fafaf8;--sf:#fff;--tx:#1c1c1a;--mu:#6b6b66;--bd:#e3e2dc;--ac:#1f4e46;--ac2:#e8f0ee;--dn:#a33;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--sf:#1f1f1d;--tx:#ecebe6;--mu:#9a9a93;--bd:#33332f;--ac:#7fc4b6;--ac2:#243532;--dn:#e07070;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161615;--sf:#1f1f1d;--tx:#ecebe6;--mu:#9a9a93;--bd:#33332f;--ac:#7fc4b6;--ac2:#243532;--dn:#e07070;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1280px;margin:0 auto;padding:20px 16px}
+h1{font-size:20px;margin:0;font-weight:600}h2{font-size:16px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--ac)}button.p{background:var(--ac);color:var(--bg);border-color:var(--ac)}button.d{color:var(--dn)}button.l{border:0;background:none;padding:2px 6px;color:var(--mu)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 16px;font-weight:600;color:var(--mu)}
+.tabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
+.sub{display:flex;gap:6px;margin-bottom:12px}.sub button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.bar input{flex:1;min-width:180px}
+.sum{color:var(--mu);margin-bottom:8px}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:8px;background:var(--sf)}
+table{border-collapse:collapse;width:100%;min-width:1000px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:12px;color:var(--mu);font-weight:600;cursor:pointer;white-space:nowrap;user-select:none}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--ac2)}tr:last-child td{border-bottom:0}
+.n{font-weight:600}.mu{color:var(--mu);font-size:12px}.num{text-align:right;font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);padding:0;width:min(680px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:2}
+.db{padding:4px 16px 16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+.g label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.g .f{grid-column:1/-1}
+.g input,.g select,.g textarea{width:100%}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;margin-top:12px}.kv div:nth-child(odd){color:var(--mu)}
+.ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+textarea{width:100%}
+</style>
+</head>
+<body>
+<nav style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px">
+<a href="index.html">Rating Database</a>
+<a href="stallions.html">Stallion Database</a>
+<a href="broodmares.html">Broodmare Register</a>
+<a href="stallion-auctions.html">Stallion Auctions</a>
+</nav>
+<div class="w">
+<div class="top"><h1>Stallion Auctions</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="p" onclick="openForm()">+ Add</button><button onclick="openOpts()">Lists</button><button onclick="openBackup()">Export / Import</button></div></div>
+<div class="tabs" id="tabs"></div>
+<div class="sub" id="sub"></div>
+<div class="bar"><input id="q" placeholder="Search…" oninput="render()"><select id="fSale" onchange="render()"></select><select id="fColor" onchange="render()"></select></div>
+<div class="sum" id="sum"></div>
+<div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+</div>
+<dialog id="dl"></dialog>
+<script>
+const SEED={"stallion":[{"id":1,"tab":"rights","foaled":2017,"enter":2022,"name":"Palace Pier","color":"Bay","price":85096,"sale":"2026 Tattersalls Online August Sale","wins":"Lockinge Stakes (G1) - T8f","sire":"Kingman","dam":"Beach Frolic","damsire":"Nayef","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":2,"tab":"rights","foaled":2017,"enter":2022,"name":"Palace Pier","color":"Bay","price":68077,"sale":"2026 Tattersalls Online September Sale","wins":"Lockinge Stakes (G1) - T8f","sire":"Kingman","dam":"Beach Frolic","damsire":"Nayef","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":3,"tab":"rights","foaled":2019,"enter":2023,"name":"Cataurra","color":"Bay","price":1419,"sale":"2026 Tattersalls Online September Sale","wins":"Flying Childer Stakes (G2) - T5f","sire":"Mehmas","dam":"Shoshoni Wind","damsire":"Sleeping Indian","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":4,"tab":"rights","foaled":2017,"enter":2022,"name":"Lope Y Fernandez","color":"Bay","price":2270,"sale":"2026 Tattersalls Online September Sale","wins":"Round Tower Stakes (G3) - T1200","sire":"Lope de Vega","dam":"Black Dahlia","damsire":"Dansili","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":5,"tab":"rights","foaled":2017,"enter":2021,"name":"Victor Ludorum","color":"Bay","price":4255,"sale":"2026 Tattersalls Online September Sale","wins":"Poule d'Essai des Poulains (G1) - T1600","sire":"Shamardal","dam":"Antiquities","damsire":"Kaldounevees","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":6,"tab":"share","foaled":2018,"enter":2023,"name":"Life Is Good","color":"Bay","price":1000000,"sale":"2025 Keeneland Championship Sale","wins":"Breeders' Cup Dirt Mile (G1) - D8f","sire":"Into Mischief","dam":"Beach Walk","damsire":"Distorted Humor","note":"1 Stallion Share (2.5%)","orig":null,"cur":null},{"id":7,"tab":"share","foaled":2021,"enter":2026,"name":"Mindframe","color":"Dark Bay","price":550000,"sale":"2025 Keeneland Championship Sale","wins":"Stephen Foster Stakes (G1) - D9f","sire":"Constitution","dam":"Walk of Stars","damsire":"Street Sense","note":"1 Stallion Share (2%)","orig":null,"cur":null},{"id":8,"tab":"share","foaled":2014,"enter":2017,"name":"Not This Time","color":"Bay","price":3000000,"sale":"2025 Keeneland Championship Sale","wins":"Iroquois Stakes (G3) - D8.5f","sire":"Giant's Causeway","dam":"Miss Macy Sue","damsire":"Trippi","note":"1 Stallion Share (2%)","orig":null,"cur":null},{"id":9,"tab":"rights","foaled":2011,"enter":2016,"name":"Constitution","color":"Bay","price":375000,"sale":"2025 Keeneland Championship Sale","wins":"Florida Derby (G1) - D9f","sire":"Tapit","dam":"Baffled","damsire":"Distorted Humor","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":10,"tab":"rights","foaled":2013,"enter":2017,"name":"Nyquist","color":"Bay","price":950000,"sale":"2025 Keeneland Championship Sale","wins":"Kentucky Derby (G1) - D10f","sire":"Uncle Mo","dam":"Seeking Gabrielle","damsire":"Forestry","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":11,"tab":"rights","foaled":2014,"enter":2020,"name":"Blue Point","color":"Bay","price":560160,"sale":"2026 Darley Winning Bid August","wins":"Diamond Jubilee Stakes (G1) - T6f","sire":"Shamardal","dam":"Scarlett Rose","damsire":"Royal Applause","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":12,"tab":"rights","foaled":2014,"enter":2020,"name":"Blue Point","color":"Bay","price":539090,"sale":"2026 Darley at Home auction","wins":"Diamond Jubilee Stakes (G1) - T6f","sire":"Shamardal","dam":"Scarlett Rose","damsire":"Royal Applause","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":13,"tab":"rights","foaled":2021,"enter":2027,"name":"Ombudsman","color":"Bay","price":286750,"sale":"2026 Darley at Home auction","wins":"Dubai Turf (G1) - T9f","sire":"Night of Thunder","dam":"Syndicate","damsire":"Dansili","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":14,"tab":"rights","foaled":2011,"enter":2016,"name":"Night of Thunder","color":"Chestnut","price":516150,"sale":"2026 Darley at Home auction","wins":"Lockinge Stakes (G1) - T8f","sire":"Dubawi","dam":"Forest Storm","damsire":"Galileo","note":"1 2027 Nomination","orig":null,"cur":null},{"id":15,"tab":"rights","foaled":2015,"enter":2021,"name":"Ghaiyyath","color":"Bay","price":35557,"sale":"2026 Darley at Home auction","wins":"Eclipse Stakes (G1) - T10f","sire":"Dubawi","dam":"Nightime","damsire":"Galileo","note":"1 2027 Nomination","orig":null,"cur":null},{"id":16,"tab":"rights","foaled":2014,"enter":2020,"name":"Blue Point","color":"Bay","price":451758,"sale":"2024 Darley Winning Bid December","wins":"Diamond Jubilee Stakes (G1) - T6f","sire":"Shamardal","dam":"Scarlett Rose","damsire":"Royal Applause","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":17,"tab":"rights","foaled":2014,"enter":2020,"name":"Blue Point","color":"Bay","price":451758,"sale":"2023 Darley Winning Bid December","wins":"Diamond Jubilee Stakes (G1) - T6f","sire":"Shamardal","dam":"Scarlett Rose","damsire":"Royal Applause","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":18,"tab":"rights","foaled":2014,"enter":2020,"name":"Blue Point","color":"Bay","price":368900,"sale":"2023 Darley Winning Bid October","wins":"Diamond Jubilee Stakes (G1) - T6f","sire":"Shamardal","dam":"Scarlett Rose","damsire":"Royal Applause","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":19,"tab":"share","foaled":2020,"enter":2025,"name":"Bradsell","color":"Bay","price":104447,"sale":"2026 Tattersalls January Online Sale","wins":"Nunthorpe Stakes (G1) - T5f","sire":"Tasleet","dam":"Russian Punch","damsire":"Archipenko","note":"1 Stallion Share (5%)","orig":null,"cur":null},{"id":20,"tab":"rights","foaled":2016,"enter":2021,"name":"Space Blues","color":"Chestnut","price":45166,"sale":"2026 Tattersalls January Online Sale","wins":"Prix Maurice de Gheest (G1) - T1300","sire":"Dubawi","dam":"Miss Lucifer","damsire":"Noverre","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":21,"tab":"rights","foaled":2019,"enter":2024,"name":"El Caballo","color":"Bay","price":5364,"sale":"2026 Tattersalls January Online Sale","wins":"Sandy Lane Stakes (G2) - T6f","sire":"Havana Gold","dam":"Showstoppa","damsire":"Showcasing","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":22,"tab":"rights","foaled":2017,"enter":2022,"name":"A'Ali","color":"Bay","price":4234,"sale":"2026 Tattersalls January Online Sale","wins":"Sapphire Stakes (G2) - T1000","sire":"Society Rock","dam":"Motion Lass","damsire":"Motivator","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":23,"tab":"rights","foaled":2014,"enter":2018,"name":"Ardad","color":"Bay","price":14273,"sale":"2026 Tattersalls May Online Sale","wins":"Flying Childer Stakes (G2) - T5f","sire":"Kodiac","dam":"Good Clodora","damsire":"Red Clubs","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":24,"tab":"rights","foaled":2018,"enter":2023,"name":"Anamoe","color":"Bay","price":319500,"sale":"2026 Inglis February (Late) Online Sale","wins":"Cox Plate (G1) - T2000","sire":"Street Boss","dam":"Anamato","damsire":"Redoute's Choice","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":25,"tab":"rights","foaled":2018,"enter":2023,"name":"Anamoe","color":"Bay","price":321750,"sale":"2026 Inglis April (Late) Online Sale","wins":"Cox Plate (G1) - T2000","sire":"Street Boss","dam":"Anamato","damsire":"Redoute's Choice","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":26,"tab":"rights","foaled":2017,"enter":2022,"name":"A'Ali","color":"Bay","price":8340,"sale":"2025 Tattersalls December Online Sale","wins":"Sapphire Stakes (G2) - T1000","sire":"Society Rock","dam":"Motion Lass","damsire":"Motivator","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":27,"tab":"rights","foaled":2019,"enter":2024,"name":"El Caballo","color":"Bay","price":4302,"sale":"2025 Tattersalls December Online Sale","wins":"Sandy Lane Stakes (G2) - T6f","sire":"Havana Gold","dam":"Showstoppa","damsire":"Showcasing","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":28,"tab":"rights","foaled":2017,"enter":2022,"name":"Lope Y Fernandez","color":"Bay","price":8340,"sale":"2025 Tattersalls December Online Sale","wins":"Round Tower Stakes (G3) - T1200","sire":"Lope de Vega","dam":"Black Dahlia","damsire":"Dansili","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":29,"tab":"rights","foaled":2017,"enter":2022,"name":"Palace Pier","color":"Bay","price":111200,"sale":"2025 Tattersalls December Online Sale","wins":"Lockinge Stakes (G1) - T8f","sire":"Kingman","dam":"Beach Frolic","damsire":"Nayef","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":30,"tab":"rights","foaled":2016,"enter":2021,"name":"Space Blues","color":"Chestnut","price":48650,"sale":"2025 Tattersalls December Online Sale","wins":"Prix Maurice de Gheest (G1) - T1300","sire":"Dubawi","dam":"Miss Lucifer","damsire":"Noverre","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":31,"tab":"share","foaled":2007,"enter":2011,"name":"Siyouni","color":"Bay","price":243250,"sale":"2025 Tattersalls December Online Sale","wins":"Prix Jean-Luc Lagardère (G1) - T1400","sire":"Pivotal","dam":"Sichilla","damsire":"Danehill","note":"1 Stallion Share (2%)","orig":null,"cur":null},{"id":32,"tab":"share","foaled":2018,"enter":2022,"name":"Supremacy","color":"Bay","price":4170,"sale":"2025 Tattersalls December Online Sale","wins":"Middle Park Stakes (G1) - T6f","sire":"Mehmas","dam":"Trigger Brooms","damsire":"Arcano","note":"1 Stallion Share (1.25%)","orig":null,"cur":null},{"id":33,"tab":"rights","foaled":2013,"enter":2017,"name":"Nyquist","color":"Bay","price":1250000,"sale":"2026 Keeneland Championship Sale","wins":"Kentucky Derby (G1) - D10f","sire":"Uncle Mo","dam":"Seeking Gabrielle","damsire":"Forestry","note":"1 Lifetime Breeding Right","orig":null,"cur":null},{"id":34,"tab":"rights","foaled":2018,"enter":2023,"name":"Life Is Good","color":"Bay","price":775000,"sale":"2026 Keeneland Championship Sale","wins":"Breeders' Cup Dirt Mile (G1) - D8f","sire":"Into Mischief","dam":"Beach Walk","damsire":"Distorted Humor","note":"1 Lifetime Breeding Right","orig":null,"cur":null}],"auction":[{"id":1,"foaled":2021,"name":"Ho O Purosangue","color":"Bay","sex":"Colt","price":3693694,"jpy":410000000,"sale":"2021 JRHA Select Sale","sire":"Kizuna","dam":"Selkis","damsire":"Monsun","buyer":"Yoshihisa Ozasa","breeder":"Northern Farm"},{"id":2,"foaled":2023,"name":"M's Begin","color":"Dark Bay","sex":"Colt","price":3664597,"jpy":590000000,"sale":"2024 JRHA Select Sale","sire":"Kitasan Black","dam":"Delphinia","damsire":"Galileo","buyer":"M's Racing","breeder":"Northern Farm"},{"id":3,"foaled":2023,"name":"Sagarmatha","color":"Dark Bay","sex":"Colt","price":3636363,"jpy":520000000,"sale":"2023 JRHA Select Sale","sire":"Contrail","dam":"Conviction","damsire":"City Banker","buyer":"Koji Maeda","breeder":"Northern Farm"},{"id":4,"foaled":2021,"name":"Danon Mont Blanc","color":"Dark Bay","sex":"Colt","price":3333333,"jpy":370000000,"sale":"2021 JRHA Select Sale","sire":"Lord Kanaloa","dam":"Yankee Rose","damsire":"All American","buyer":"Danox Co. Ltd.","breeder":"Northern Farm"},{"id":5,"foaled":2023,"name":"Danon History","color":"Dark Bay","sex":"Colt","price":2422360,"jpy":390000000,"sale":"2024 JRHA Select Sale","sire":"Epiphaneia","dam":"Coasted","damsire":"Tizway","buyer":"Danox Co. Ltd.","breeder":"Northern Farm"},{"id":6,"foaled":2024,"name":"Danon Dax","color":"Dark Bay","sex":"Colt","price":2094594,"jpy":310000000,"sale":"2025 JRHA Select Sale","sire":"Saturnalia","dam":"Yankee Rose","damsire":"All American","buyer":"Danox Co. Ltd.","breeder":"Northern Farm"},{"id":7,"foaled":2026,"name":"Coppa 2026","color":"Bay","sex":"Colt","price":1543209,"jpy":250000000,"sale":"2026 JRHA Select Sale","sire":"Do Deuce","dam":"Coppa","damsire":"Yesbyjimminy","buyer":"MIKUNI Co.,Ltd.","breeder":"Shadai Farm"},{"id":8,"foaled":2017,"name":"Everyone Black","color":"Bay","sex":"Colt","price":1271930,"jpy":145000000,"sale":"2017 JRHA Select Sale","sire":"Black Tide","dam":"Sugar Heart","damsire":"Sakura Bakushin O","buyer":"DMM Dream Club Co. Ltd.","breeder":"Yanagawa Bokujo"},{"id":9,"foaled":2023,"name":"Carlotto","color":"Bay","sex":"Colt","price":1013986,"jpy":145000000,"sale":"2023 JRHA Select Sale","sire":"Leontes","dam":"L'Archetto","damsire":"Falbrav","buyer":"KY Company","breeder":"Northern Farm"}],"opts":{"color":["Bay","Chestnut","Dark Bay"],"sex":["Colt"],"cur":["AUD","EUR","GBP","JPY"],"born":["Australia","France","Germany","Great Britain","Ireland","Japan","USA"]}};
+const KEY='stallion-auction-db-v2';
+let db,hasSavedData=false;
+try{const s=localStorage.getItem(KEY);db=s?JSON.parse(s):null;hasSavedData=!!s}catch(e){db=null;hasSavedData=false}
+if(!db||!db.stallion)db=JSON.parse(JSON.stringify(SEED));
+if(!db.opts.cur)db.opts.cur=['AUD','EUR','GBP','JPY'];
+if(!db.opts.born)db.opts.born=SEED.opts.born.slice();
+let tab='',view='stallion',sort={k:'',d:1};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+const TABS={share:'Stallion Share',rights:'Breeding Rights'};
+const OPT={color:'Color',sex:'Sex',cur:'Original currency',born:'Birthplace'};
+const NUMK=['foaled','enter','price'];
+const S_COLS=[['foaled','Foaled'],['enter','Enter'],['name','Name'],['color','Color'],['born','Birthplace'],['price','Price ($)'],['rna','RNA'],['sale','Sale'],['wins','Major Wins'],['sire','Sire'],['dam','Dam'],['damsire','Dam Sire'],['note','Note']];
+const A_COLS=[['foaled','Foaled'],['name','Name'],['color','Color'],['sex','Sex'],['price','Price ($)'],['rna','RNA'],['sale','Sale'],['sire','Sire'],['dam','Dam'],['damsire','Dam Sire'],['buyer','Buyer'],['breeder','Breeder']];
+const S_FLD=[['foaled','Foaled','n'],['enter','Enter','n'],['name','Name','t'],['color','Color','o'],['born','Birthplace','o'],['price','Price ($)','n'],['rna','RNA','c'],['orig','Original price (non-USD)','n'],['cur','Original currency','o'],['sale','Sale','t'],['wins','Major Wins (free text)','tf'],['sire','Sire','t'],['dam','Dam','t'],['damsire','Dam Sire','t'],['note','Note','t']];
+const A_FLD=[['foaled','Foaled','n'],['name','Name','t'],['color','Color','o'],['sex','Sex','o'],['price','Price ($)','n'],['jpy','Price (¥)','n'],['rna','RNA','c'],['sale','Sale','t'],['sire','Sire','t'],['dam','Dam','t'],['damsire','Dam Sire','t'],['buyer','Buyer','t'],['breeder','Breeder','t']];
+const money=v=>v==null?'—':'$'+Number(v).toLocaleString('en-US');
+const rows=()=>view==='auction'?db.auction:db.stallion.filter(r=>!tab||r.tab===tab);
+const cols=()=>view==='auction'?A_COLS:S_COLS;
+function fillFilters(){
+  const all=[...db.stallion,...db.auction];
+  const sales=[...new Set(rows().map(r=>r.sale).filter(Boolean))].sort();
+  const sv=$('fSale').value,cv=$('fColor').value;
+  $('fSale').innerHTML='<option value="">Sale: all</option>'+sales.map(o=>'<option>'+esc(o)+'</option>').join('');$('fSale').value=sales.includes(sv)?sv:'';
+  $('fColor').innerHTML='<option value="">Color: all</option>'+db.opts.color.map(o=>'<option>'+esc(o)+'</option>').join('');$('fColor').value=db.opts.color.includes(cv)?cv:'';
+}
+function nav(){
+  const n=k=>db.stallion.filter(r=>!k||r.tab===k).length;
+  $('tabs').innerHTML=[['stallion','Stallion',n('')],['auction','Auction',db.auction.length]].map(v=>'<button class="'+(view===v[0]?'on':'')+'" onclick="view=\''+v[0]+'\';sort={k:\'\',d:1};fillFilters();render()">'+v[1]+' <span class="mu">'+v[2]+'</span></button>').join('');
+  $('sub').innerHTML=view==='stallion'?[['','All'],['share','Stallion Share'],['rights','Breeding Rights']].map(v=>'<button class="'+(tab===v[0]?'on':'')+'" onclick="tab=\''+v[0]+'\';sort={k:\'\',d:1};fillFilters();render()">'+v[1]+' <span class="mu" style="color:inherit;opacity:.7">'+n(v[0])+'</span></button>').join(''):'';
+}
+function render(){
+  nav();
+  const q=$('q').value.toLowerCase(),Sa=$('fSale').value,Co=$('fColor').value,C=cols();
+  let a=rows().filter(r=>(!Sa||r.sale===Sa)&&(!Co||r.color===Co)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+  if(sort.k){const k=sort.k;a=a.slice().sort((x,y)=>{let p=x[k],r=y[k];if(p==null)p=NUMK.includes(k)?-1:'';if(r==null)r=NUMK.includes(k)?-1:'';return(p>r?1:p<r?-1:0)*sort.d})}
+  $('th').innerHTML='<tr>'+C.map(c=>'<th onclick="setSort(\''+c[0]+'\')" class="'+(NUMK.includes(c[0])?'num':'')+'">'+c[1]+(sort.k===c[0]?(sort.d>0?' ↑':' ↓'):'')+'</th>').join('')+'</tr>';
+  $('tb').innerHTML=a.map(r=>'<tr onclick="openDetail('+r.id+')">'+C.map(c=>{const v=r[c[0]];return '<td class="'+(NUMK.includes(c[0])?'num ':'')+(c[0]==='name'?'n':'')+'">'+(c[0]==='price'?money(v):c[0]==='rna'?(v?'✓':'—'):(v==null||v===''?'—':esc(v)))+'</td>'}).join('')+'</tr>').join('')||'<tr><td colspan="'+C.length+'" class="mu">No results.</td></tr>';
+  $('sum').textContent=a.length+' / '+rows().length+' records';
+}
+function setSort(k){sort=sort.k===k?{k,d:-sort.d}:{k,d:NUMK.includes(k)?-1:1};render()}
+function show(html){const d=$('dl');d.innerHTML=html;if(!d.open)d.showModal()}
+function close_(){$('dl').close()}
+function head(t){return '<div class="dh"><h2>'+t+'</h2><button class="l" onclick="close_()">✕</button></div>'}
+const list=()=>view==='auction'?db.auction:db.stallion;
+const fld=()=>view==='auction'?A_FLD:S_FLD;
+function openDetail(id){
+  const r=list().find(x=>x.id===id);if(!r)return;
+  const items=view==='auction'
+   ?[['Foaled',r.foaled],['Color',r.color],['Sex',r.sex],['Price ($)',r.price!=null?money(r.price):null],['Price (¥)',r.jpy!=null?'¥'+Number(r.jpy).toLocaleString('en-US'):'—'],['RNA',r.rna?'Yes':null],['Sale',r.sale],['Sire',r.sire],['Dam',r.dam],['Dam Sire',r.damsire],['Buyer',r.buyer],['Breeder',r.breeder]]
+   :[['Foaled',r.foaled],['Enter',r.enter],['Color',r.color],['Birthplace',r.born],['Price ($)',r.price!=null?money(r.price):null],['RNA',r.rna?'Yes':null],['Original price (non-USD)',r.orig!=null?(r.cur?r.cur+' ':'')+Number(r.orig).toLocaleString('en-US'):'—'],['Sale',r.sale],['Major Wins',r.wins],['Sire',r.sire],['Dam',r.dam],['Dam Sire',r.damsire],['Note',r.note],['Section',TABS[r.tab]]];
+  show(head(esc(r.name))+'<div class="db"><div class="kv">'+items.filter(i=>i[1]!=null&&i[1]!=='').map(i=>'<div>'+i[0]+'</div><div>'+esc(i[1])+'</div>').join('')+'</div><div class="ft"><button class="p" onclick="openForm('+r.id+')">Edit</button>'+copyBtns(r)+'<button class="d" id="bd" onclick="delRow('+r.id+')">Delete</button></div></div>');
+}
+
+function copyBtns(r){
+  const b=(d,l)=>'<button onclick="copyTo('+r.id+',\''+d+'\')">'+l+'</button>';
+  if(view==='auction')return b('same','Duplicate')+b('share','Copy to Stallion Share')+b('rights','Copy to Breeding Rights');
+  return b('same','Duplicate')+(r.tab==='share'?b('rights','Copy to Breeding Rights'):b('share','Copy to Stallion Share'))+b('auction','Copy to Auction');
+}
+function copyTo(id,dest){
+  const src=list().find(x=>x.id===id),C=['foaled','name','color','price','sale','sire','dam','damsire'];
+  let n={},target;
+  if(dest==='same'){n=JSON.parse(JSON.stringify(src));target=view}
+  else if(dest==='auction'){C.forEach(k=>n[k]=src[k]??null);['sex','jpy','buyer','breeder'].forEach(k=>n[k]=null);target='auction'}
+  else{target='stallion';if(view==='stallion')n=JSON.parse(JSON.stringify(src));else{C.forEach(k=>n[k]=src[k]??null);['enter','wins','note','orig','cur','born'].forEach(k=>n[k]=null)}n.tab=dest}
+  n.id=Math.max(0,...db[target].map(r=>r.id))+1;db[target].push(n);save();
+  view=target;if(target==='stallion'&&dest!=='same')tab=dest;
+  fillFilters();render();openForm(n.id);
+}
+function openForm(id){
+  const r=id?list().find(x=>x.id===id):{tab:tab||'rights'};
+  const inp=([k,l,t])=>{const v=r[k]==null?'':r[k];let c;
+    if(t==='o')c='<select id="f_'+k+'"><option value=""></option>'+db.opts[k].map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+(v&&!db.opts[k].includes(v)?'<option selected>'+esc(v)+'</option>':'')+'</select>';
+    else if(t==='c')return '<label style="flex-direction:row;align-items:center;gap:6px;color:var(--tx)"><input type="checkbox" id="f_'+k+'"'+(r[k]?' checked':'')+' style="width:auto">'+l+'</label>';
+    else if(t==='tf')c='<textarea id="f_'+k+'" rows="3">'+esc(v)+'</textarea>';
+    else c='<input id="f_'+k+'" value="'+esc(v)+'">';
+    return '<label'+(t==='tf'?' class="f"':'')+'>'+l+c+'</label>'};
+  const sec=view==='stallion'?'<label>Section<select id="f_tab"><option value="share"'+(r.tab==='share'?' selected':'')+'>Stallion Share</option><option value="rights"'+(r.tab==='rights'?' selected':'')+'>Breeding Rights</option></select></label>':'';
+  show(head(id?'Edit '+esc(r.name):'Add '+(view==='auction'?'auction record':'stallion record'))+'<div class="db"><div class="g">'+sec+fld().map(inp).join('')+'</div><div id="er" class="mu" style="color:var(--dn);margin-top:8px"></div><div class="ft"><button class="p" onclick="saveForm('+(id||0)+')">Save</button><button onclick="close_()">Cancel</button></div></div>');
+}
+function saveForm(id){
+  const o={};
+  for(const [k,,t] of fld()){if(t==='c'){o[k]=$('f_'+k).checked;continue}let v=$('f_'+k).value.trim();if(t==='n')v=v===''?null:(isNaN(Number(v.replace(/,/g,'')))?v:Number(v.replace(/,/g,'')));else if(v==='')v=null;o[k]=v}
+  if(view==='stallion')o.tab=$('f_tab').value;
+  if(!o.name){$('er').textContent='Name is required.';return}
+  const L=list();
+  if(id)Object.assign(L.find(r=>r.id===id),o);else{o.id=Math.max(0,...L.map(r=>r.id))+1;L.push(o)}
+  save();fillFilters();render();close_();
+}
+function delRow(id){const b=$('bd');if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Click again to confirm';return}const k=view==='auction'?'auction':'stallion';db[k]=db[k].filter(r=>r.id!==id);save();close_();fillFilters();render()}
+let optK='color';
+function usedBy(v){return [...db.stallion,...db.auction].filter(r=>r[optK]===v).length}
+function openOpts(msg){
+  show(head('Manage lists')+'<div class="db"><div class="bar" style="margin-top:12px">'+Object.keys(OPT).map(k=>'<button class="'+(k===optK?'p':'')+'" onclick="optK=\''+k+'\';openOpts()">'+OPT[k]+'</button>').join('')+'</div><div class="mu" style="color:var(--dn)">'+esc(msg||'')+'</div>'+
+  db.opts[optK].map((o,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--bd);padding:5px 0"><span>'+esc(o)+' <span class="mu">('+usedBy(o)+')</span></span><button class="l d" onclick="delOpt('+i+')">remove</button></div>').join('')+
+  '<div class="bar" style="margin-top:10px"><input id="no" placeholder="New item" onkeydown="if(event.key===\'Enter\')addOpt()"><button class="p" onclick="addOpt()">Add</button></div></div>');
+}
+function addOpt(){const v=$('no').value.trim();if(!v)return;if(!db.opts[optK].some(o=>o.toLowerCase()===v.toLowerCase())){db.opts[optK].push(v);db.opts[optK].sort();save();fillFilters()}openOpts()}
+function delOpt(i){const v=db.opts[optK][i],n=usedBy(v);if(n){openOpts('Cannot remove "'+v+'": used by '+n+' records. Reassign them first.');return}db.opts[optK].splice(i,1);save();fillFilters();openOpts()}
+let DL=null,pend=null;
+(async()=>{try{DL=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){DL=null}})();
+function openBackup(msg,ok){
+  show(head('Export / Import')+'<div class="db"><p class="mu">Data is stored in this browser. Export a JSON file to back up or move it to another device; import a JSON file to restore.</p><div class="ft"><button class="p" onclick="exportJSON()">Export JSON</button><button onclick="copyJSON()">Copy JSON</button><button onclick="$(\'imf\').click()">Import JSON</button><input id="imf" type="file" accept=".json,application/json" hidden onchange="importFile(this)"></div><div style="margin-top:8px;color:'+(ok?'var(--ac)':'var(--dn)')+'">'+esc(msg||'')+'</div><details'+(msg&&!ok?' open':'')+' style="margin-top:12px"><summary class="mu" style="cursor:pointer">Or copy / paste JSON text</summary><textarea id="bk" rows="8" style="margin-top:8px">'+esc(JSON.stringify(db))+'</textarea><div class="ft"><button onclick="$(\'bk\').select()">Select all</button><button onclick="doImport()">Restore from text above</button></div></details><div class="ft"><button class="d" onclick="doReset()">Reset to original (Excel)</button></div></div>');
+}
+function copyJSON(){
+  const t=JSON.stringify(db,null,2);
+  const ok=()=>openBackup('JSON copied. Paste it into a text file and save it as .json.',1);
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';$('dl').appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();r?ok():openBackup('Could not copy automatically. Open the section below, select all and copy.')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+}
+async function exportJSON(){
+  const name='stallion-auctions-'+new Date().toISOString().slice(0,10)+'.json';
+  if(!DL){try{DL=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){DL=null}}
+  if(!DL){openBackup('File download is not available in this view. Open the artifact in claude.ai in a browser, or copy the text below instead.');return}
+  try{await DL.save({filename:name,data:JSON.stringify(db,null,2)});openBackup('Exported '+name,1)}
+  catch(e){const c=e&&e.code;openBackup(c==='declined'?'Export cancelled.':'Could not export'+(c?' ('+c+')':'')+'. Copy the text below instead.')}
+}
+function validData(d){
+  const row=r=>r&&typeof r==='object'&&!Array.isArray(r);
+  return d&&typeof d==='object'&&Array.isArray(d.stallion)&&Array.isArray(d.auction)&&d.opts&&typeof d.opts==='object'&&d.stallion.every(r=>row(r)&&TABS[r.tab])&&d.auction.every(row);
+}
+function loadData(text,src){
+  try{const d=JSON.parse(text);if(!validData(d))throw 0;pend=d;
+    show(head('Import JSON')+'<div class="db"><p>'+esc(src)+' contains <b>'+d.stallion.length+'</b> stallion records and <b>'+d.auction.length+'</b> auction records.</p><p class="mu">Importing replaces all current data ('+db.stallion.length+' stallion, '+db.auction.length+' auction records).</p><div class="ft"><button class="p" onclick="applyImport()">Replace current data</button><button onclick="openBackup()">Cancel</button></div></div>');
+  }catch(e){openBackup('Invalid JSON: this is not a Stallion Auctions export.')}
+}
+function applyImport(){
+  if(!pend)return;db=pend;pend=null;
+  ['stallion','auction'].forEach(k=>{let m=Math.max(0,...db[k].map(r=>Number(r.id)||0));const seen=new Set();db[k].forEach(r=>{if(!r.id||seen.has(r.id))r.id=++m;seen.add(r.id)})});
+  ['color','sex','cur','born'].forEach(k=>{if(!Array.isArray(db.opts[k]))db.opts[k]=JSON.parse(JSON.stringify(SEED.opts[k]))});
+  save();fillFilters();render();openBackup('Import complete.',1);
+}
+function importFile(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>loadData(String(r.result),f.name);r.onerror=()=>openBackup('Could not read the file.');r.readAsText(f);
+}
+function doImport(){loadData($('bk').value,'The pasted text')}
+function doReset(){db=JSON.parse(JSON.stringify(SEED));save();fillFilters();render();close_()}
+(async()=>{
+  if(!hasSavedData){
+    $('sum').textContent='Loading auction database…';
+    try{
+      const response=await fetch('./stallion-auctions-2026-12-07.json');
+      if(response.ok){
+        const imported=await response.json();
+        if(validData(imported))db=imported;
+      }
+    }catch(e){}
+  }
+  fillFilters();render();
+})();
+</script>
+</body>
+</html>
