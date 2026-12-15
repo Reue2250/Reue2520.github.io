@@ -40,6 +40,7 @@ a{color:var(--ac)}pre{white-space:pre-wrap;margin:0;font:inherit}
 </style>
 </head>
 <body>
+<nav style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px"><a href="index.html">Rating Database</a><a href="stallions.html">Stallion Database</a><a href="broodmares.html">Broodmare Register</a></nav>
 <div class="w">
 <div class="top"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>Stallion Database</h1><a href="index.html">← Rating Database</a></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="p" onclick="openForm()">+ Add horse</button><button onclick="openOpts()">Lists</button><button onclick="exportJSON()">Export JSON</button><button onclick="$('jf').click()">Import JSON</button><input type="file" id="jf" accept=".json,application/json" style="display:none" onchange="readJSON(this)"></div></div>
