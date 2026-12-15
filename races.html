@@ -35,7 +35,19 @@ let rows=visible();$('count').textContent=rows.length.toLocaleString()+' races s
 $('body').innerHTML=rows.map(r=>'<tr data-id="'+esc(r.id)+'">'+COLS.map(([k])=>{let v=r[k];if(k==='dt')return '<td>'+date(v)+'</td>';if(k==='n')return '<td class="name">'+esc(v)+'</td>';if(k==='g'){let cl=({'G1':'g1','G2':'g2','G3':'g3','L':'l'})[v]||'';return '<td><span class="tag '+cl+'">'+esc(v||'—')+'</span></td>'}if(k==='sf')return '<td><span class="tag">'+esc(v||'—')+'</span></td>';return '<td>'+esc(v==null||v===''?'—':v)+'</td>'}).join('')+'</tr>').join('');
 }
 function details(id){let r=DB.races.find(x=>String(x.id)===String(id));if(!r)return;$('dtitle').textContent=r.n;$('dbody').innerHTML='<div class="grid">'+[['Date',date(r.dt)],['Grade',r.g],['Age',r.a],['Sex',r.s],['Racecourse',r.rc],['Surface',r.sf],['Distance',r.d==null?'—':r.d+' m'],['Direction',r.t],['Runners',r.r],['Time',r.tr],['Total purse',r.p],['Condition / note',r.nt],['1st prize',r.p1],['2nd prize',r.p2],['3rd prize',r.p3],['4th prize',r.p4],['5th prize',r.p5]].map(([k,v])=>'<div><small>'+k+'</small>'+esc(v==null||v===''||v==='_'?'—':v)+'</div>').join('')+'</div>';$('detail').showModal()}
-async function boot(){try{let local=localStorage.getItem(KEY);if(local){DB=JSON.parse(local)}else{let urls=['race-data-part-1.txt','race-data-part-2.txt','race-data-part-3.txt'];let parts=await Promise.all(urls.map(async u=>{let r=await fetch('./'+u);if(!r.ok)throw Error(u+' not found');return r.text()}));let l=parts.map(x=>x.split('\n'));let raw=[...l[0],...l[1].slice(1000),...l[2].slice(1000)].join('\n');DB=JSON.parse(raw);if(!Array.isArray(DB.races))throw Error('Invalid race data');saved()}render()}catch(e){$('status').textContent='Unable to load race data: '+e.message}}
+async function boot(){try{
+ let local=localStorage.getItem(KEY);
+ if(local){try{DB=JSON.parse(local);if(!DB||!Array.isArray(DB.races))throw Error('Invalid local database')}catch(e){localStorage.removeItem(KEY);local=null}}
+ if(!local){
+   $('status').textContent='Downloading race database…';
+   const response=await fetch('./race-database.json?v=20261215',{cache:'no-store'});
+   if(!response.ok)throw Error('Could not load race-database.json (HTTP '+response.status+').');
+   DB=await response.json();
+   if(!DB||!Array.isArray(DB.races))throw Error('The JSON file does not contain a races array.');
+   saved();
+ }
+ render();
+}catch(e){$('status').textContent='Unable to load race data: '+e.message;$('count').textContent='Check your connection or reload the page.';console.error(e)}}
 document.addEventListener('click',e=>{let c=e.target.closest('[data-cat]'),m=e.target.closest('[data-month]'),s=e.target.closest('[data-sort]'),r=e.target.closest('tr[data-id]');if(c){cat=c.dataset.cat;month=-1;render()}else if(m){month=Number(m.dataset.month);render()}else if(s){if(sort===s.dataset.sort)dir*=-1;else{sort=s.dataset.sort;dir=1}render()}else if(r)details(r.dataset.id)});
 ['q','grade','course','surface'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));$('close').onclick=()=>$('detail').close();
 $('import').onclick=()=>$('importFile').click();
