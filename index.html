@@ -37,6 +37,7 @@ textarea{width:100%;font:inherit;color:var(--tx);background:var(--sf);border:1px
 </style>
 </head>
 <body>
+<nav style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px"><a href="index.html">Rating Database</a><a href="stallions.html">Stallion Database</a><a href="broodmares.html">Broodmare Register</a></nav>
 <div class="w">
 <div class="top"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1>Rating Database</h1><a href="stallions.html" style="display:inline-block;margin-left:10px;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;color:var(--ac);text-decoration:none">Stallion Database →</a></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="p" onclick="openForm()">+ Add rating</button><button onclick="openOpts()">Lists</button><button onclick="exportJSON()">Export JSON</button><button onclick="$('jf').click()">Import JSON</button><input type="file" id="jf" accept=".json,application/json" style="display:none" onchange="readJSON(this)"></div></div>
